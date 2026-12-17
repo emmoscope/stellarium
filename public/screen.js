@@ -1,12 +1,72 @@
 import { constellations } from "/data.js";
+import { createRealtimeTransport } from "/realtime.js";
 
 const canvas = document.querySelector("#sky");
 const ctx = canvas.getContext("2d");
 const status = document.querySelector("#status");
 const details = document.querySelector("#details");
+const qrPanel = document.querySelector("#qrPanel");
+const connectionBadge = document.querySelector("#connectionBadge");
 let state = { yaw: 0, pitch: 0, active: "Ursa Major" };
 let hover = null;
 let positions = [];
+let transport = null;
+
+function createSessionId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+const url = new URL(location.href);
+let sessionId = url.searchParams.get("session");
+if (!sessionId) {
+  sessionId = createSessionId();
+  url.searchParams.set("session", sessionId);
+  history.replaceState({}, "", url);
+}
+
+const phoneUrl = new URL("/phone.html", location.origin);
+phoneUrl.searchParams.set("session", sessionId);
+
+if (window.QRCode) {
+  new QRCode(document.querySelector("#qr"), {
+    text: phoneUrl.href,
+    width: 180,
+    height: 180,
+    colorDark: "#ffffff",
+    colorLight: "#05091a",
+    correctLevel: QRCode.CorrectLevel.H
+  });
+}
+
+try {
+  transport = createRealtimeTransport(sessionId, "screen");
+  transport.setStatusCallback(connected => {
+    if (connected) {
+      status.textContent = "Serveur connecté · en attente du téléphone…";
+    } else {
+      status.textContent = "Connexion au serveur indisponible";
+    }
+  });
+  transport.setPresence();
+  transport.onPresence(connected => {
+    connectionBadge.textContent = connected
+      ? "Télécommande connectée"
+      : "Connexion télécommande : en attente";
+    qrPanel.classList.toggle("hidden", connected);
+  });
+  transport.onState(remote => {
+    if (!remote || typeof remote !== "object") return;
+    state = {
+      yaw: Math.max(-180, Math.min(180, Number(remote.yaw) || 0)),
+      pitch: Math.max(-85, Math.min(85, Number(remote.pitch) || 0)),
+      active: typeof remote.active === "string" ? remote.active : state.active
+    };
+  });
+} catch (error) {
+  status.textContent = error.message;
+  connectionBadge.textContent = "Serveur WebSocket indisponible";
+}
 
 function resize() {
   const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -82,11 +142,7 @@ function openDetails(c) {
 }
 
 async function sendState() {
-  await fetch("/api/state", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(state)
-  }).catch(() => {});
+  if (transport) await transport.writeState(state).catch(() => {});
 }
 
 canvas.addEventListener("click", event => {
@@ -108,13 +164,3 @@ addEventListener("keydown", event => {
   if (event.key === "ArrowDown") state.pitch = Math.max(-85, state.pitch - 8);
   if (["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key)) sendState();
 });
-
-setInterval(async () => {
-  try {
-    const remote = await (await fetch("/api/state")).json();
-    state = remote;
-    status.textContent = "Télécommande connectée";
-  } catch {
-    status.textContent = "Connexion à la télécommande indisponible";
-  }
-}, 250);

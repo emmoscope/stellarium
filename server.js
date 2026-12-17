@@ -2,33 +2,43 @@ import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { WebSocketServer, WebSocket } from "ws";
 
 const root = join(fileURLToPath(new URL(".", import.meta.url)), "public");
 const port = Number(process.env.PORT || 3000);
-const clients = new Set();
-
-let state = { yaw: 0, pitch: 0, active: "Ursa Major", updatedAt: 0 };
+const sessions = new Map();
 
 const mime = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8"
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8"
 };
 
-function sendJson(res, status, value) {
-  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
-  res.end(JSON.stringify(value));
+function getSession(sessionId) {
+  if (!sessions.has(sessionId)) {
+    sessions.set(sessionId, {
+      state: { yaw: 0, pitch: 0, active: "Ursa Major", updatedAt: 0 },
+      clients: new Set()
+    });
+  }
+  return sessions.get(sessionId);
 }
 
-function broadcast() {
-  const payload = `data: ${JSON.stringify(state)}\n\n`;
-  for (const res of clients) res.write(payload);
+function send(ws, message) {
+  if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));
+}
+
+function broadcast(sessionId, message, except = null) {
+  for (const client of getSession(sessionId).clients) {
+    if (client !== except) send(client, message);
+  }
 }
 
 async function handleStatic(req, res) {
   const url = new URL(req.url, "http://localhost");
   let pathname = url.pathname;
-  if (pathname === "/") pathname = "/screen.html";
+  if (pathname === "/") pathname = "/index.html";
   if (pathname === "/screen") pathname = "/screen.html";
   if (pathname === "/phone") pathname = "/phone.html";
 
@@ -47,55 +57,60 @@ async function handleStatic(req, res) {
   }
 }
 
-const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, "http://localhost");
+const server = http.createServer(handleStatic);
+const wss = new WebSocketServer({ server, path: "/ws" });
 
-  if (url.pathname === "/api/events") {
-    res.writeHead(200, {
-      "Content-Type": "text/event-stream",
-      "Cache-Control": "no-cache",
-      Connection: "keep-alive"
-    });
-    res.write(`data: ${JSON.stringify(state)}\n\n`);
-    clients.add(res);
-    req.on("close", () => clients.delete(res));
-    return;
-  }
+wss.on("connection", ws => {
+  ws.metadata = null;
 
-  if (url.pathname === "/api/state" && req.method === "POST") {
-    let body = "";
-    req.on("data", chunk => {
-      body += chunk;
-      if (body.length > 16_384) req.destroy();
-    });
-    req.on("end", () => {
-      try {
-        const input = JSON.parse(body);
-        const clamp = (value, min, max) => Math.max(min, Math.min(max, Number(value) || 0));
-        state = {
-          yaw: clamp(input.yaw, -180, 180),
-          pitch: clamp(input.pitch, -85, 85),
-          active: typeof input.active === "string" ? input.active.slice(0, 40) : state.active,
-          updatedAt: Date.now()
-        };
-        broadcast();
-        sendJson(res, 200, { ok: true });
-      } catch {
-        sendJson(res, 400, { error: "Invalid JSON" });
-      }
-    });
-    return;
-  }
+  ws.on("message", raw => {
+    let message;
+    try {
+      message = JSON.parse(raw.toString());
+    } catch {
+      return;
+    }
 
-  if (url.pathname.startsWith("/api/")) {
-    sendJson(res, 404, { error: "Not found" });
-    return;
-  }
+    if (message.type === "join") {
+      if (!/^[A-Za-z0-9_-]{12,80}$/.test(message.session || "") ||
+          !["screen", "phone"].includes(message.role)) return;
 
-  await handleStatic(req, res);
+      ws.metadata = { session: message.session, role: message.role };
+      const session = getSession(message.session);
+      session.clients.add(ws);
+      send(ws, { type: "state", state: session.state });
+      send(ws, { type: "presence", role: "screen", connected: [...session.clients].some(client => client.metadata?.role === "screen") });
+      send(ws, { type: "presence", role: "phone", connected: [...session.clients].some(client => client.metadata?.role === "phone") });
+      broadcast(message.session, { type: "presence", role: message.role, connected: true }, ws);
+      return;
+    }
+
+    if (!ws.metadata) return;
+
+    if (message.type === "state") {
+      const clamp = (value, min, max) => Math.max(min, Math.min(max, Number(value) || 0));
+      const session = getSession(ws.metadata.session);
+      session.state = {
+        yaw: clamp(message.state?.yaw, -180, 180),
+        pitch: clamp(message.state?.pitch, -85, 85),
+        active: typeof message.state?.active === "string" ? message.state.active.slice(0, 40) : session.state.active,
+        updatedAt: Date.now()
+      };
+      broadcast(ws.metadata.session, { type: "state", state: session.state });
+    }
+  });
+
+  ws.on("close", () => {
+    if (!ws.metadata) return;
+    const { session, role } = ws.metadata;
+    const sessionData = getSession(session);
+    sessionData.clients.delete(ws);
+    broadcast(session, { type: "presence", role, connected: [...sessionData.clients].some(client => client.metadata?.role === role) });
+  });
 });
 
 server.listen(port, "0.0.0.0", () => {
   console.log(`Stellarium running on http://localhost:${port}`);
-  console.log(`Screen: /screen  Phone controller: /phone`);
+  console.log(`Screen: http://<adresse-du-PC>:${port}/screen`);
+  console.log(`Phone:  http://<adresse-du-PC>:${port}/phone`);
 });

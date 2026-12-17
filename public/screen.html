@@ -12,6 +12,11 @@
     <h1>Carte céleste</h1>
     <div id="status">En attente du téléphone…</div>
   </div>
+  <section id="qrPanel" class="qr-panel" aria-label="QR code de connexion">
+    <div id="qr"></div>
+    <p>Scannez pour connecter votre iPhone</p>
+  </section>
+  <div id="connectionBadge" class="connection-badge">Connexion télécommande : en attente</div>
   <aside id="details">
     <button id="close" aria-label="Fermer">×</button>
     <div class="eyebrow">Constellation</div>
@@ -22,6 +27,7 @@
     <p id="meaning"></p>
   </aside>
   <div class="hint">Cliquez sur une constellation pour en apprendre plus · clavier : flèches</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script type="module" src="/screen.js"></script>
 </body>
 </html>

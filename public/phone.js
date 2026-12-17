@@ -1,10 +1,46 @@
 import { constellations } from "/data.js";
+import { createRealtimeTransport } from "/realtime.js";
 
 let yaw = 0;
 let pitch = 0;
 let active = "Ursa Major";
 let baseline = null;
 let sending = 0;
+let transport = null;
+
+const sessionId = new URL(location.href).searchParams.get("session");
+const phoneStatus = document.querySelector("#phoneStatus");
+const sensorDot = document.querySelector("#sensorDot");
+
+if (!sessionId) {
+  phoneStatus.textContent = "Session manquante — scannez le QR code affiché sur l'écran";
+} else {
+  try {
+    transport = createRealtimeTransport(sessionId, "phone");
+    transport.setStatusCallback(connected => {
+      phoneStatus.textContent = connected ? "Serveur connecté" : "Serveur déconnecté";
+      sensorDot.classList.toggle("on", connected);
+    });
+    transport.setPresence();
+    transport.onPresence(connected => {
+      if (connected) {
+        phoneStatus.textContent = "Écran connecté";
+        sensorDot.classList.add("on");
+      } else {
+        phoneStatus.textContent = "Écran indisponible";
+        sensorDot.classList.remove("on");
+      }
+    });
+    transport.onState(remote => {
+      if (!remote || typeof remote !== "object") return;
+      yaw = Math.max(-180, Math.min(180, Number(remote.yaw) || 0));
+      pitch = Math.max(-85, Math.min(85, Number(remote.pitch) || 0));
+      active = typeof remote.active === "string" ? remote.active : active;
+    });
+  } catch (error) {
+    phoneStatus.textContent = error.message;
+  }
+}
 
 const list = document.querySelector("#constellations");
 for (const c of constellations) {
@@ -19,11 +55,7 @@ async function send() {
   if (sending) return;
   sending = requestAnimationFrame(async () => {
     sending = 0;
-    await fetch("/api/state", {
-      method:"POST",
-      headers:{ "Content-Type":"application/json" },
-      body:JSON.stringify({ yaw, pitch, active })
-    }).catch(() => {});
+    if (transport) await transport.writeState({ yaw, pitch, active }).catch(() => {});
   });
 }
 

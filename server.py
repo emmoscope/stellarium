@@ -24,7 +24,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(200, STATE)
             return
 
-        if path in ("/", "/screen", "/screen.html"):
+        if path == "/":
+            file_path = ROOT / "index.html"
+        elif path in ("/screen", "/screen.html"):
             file_path = ROOT / "screen.html"
         elif path in ("/phone", "/phone.html"):
             file_path = ROOT / "phone.html"

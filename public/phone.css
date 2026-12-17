@@ -5,6 +5,7 @@ main { width: min(520px, 100%); margin: 0 auto; padding: 24px 18px calc(40px + e
 header { display:flex; align-items:center; justify-content:space-between; }
 h1 { font-family: Georgia, serif; font-size: 30px; margin: 3px 0 0; }
 h2 { font-size: 16px; }
+.phone-status { margin-top: 14px; color:#93a9d8; font-size:12px; }
 .eyebrow { color:#88a7da; font-size:11px; letter-spacing:.18em; text-transform:uppercase; }
 .dot { width:10px; height:10px; border-radius:50%; background:#62708a; box-shadow:0 0 12px #62708a88; }
 .dot.on { background:#58dda4; box-shadow:0 0 16px #58dda4; }

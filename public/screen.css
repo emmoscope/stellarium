@@ -5,6 +5,20 @@ body { margin: 0; overflow: hidden; background: #020818; color: white; }
 .topbar { position: fixed; top: 24px; left: 32px; pointer-events: none; }
 .topbar h1 { margin: 0; font-size: 22px; letter-spacing: .12em; text-transform: uppercase; }
 #status { color: #93a9d8; font-size: 13px; margin-top: 7px; }
+.qr-panel {
+  position: fixed; left: 32px; bottom: 32px; z-index: 3;
+  display: grid; justify-items: center; gap: 8px;
+  padding: 14px; border: 1px solid #ffffff26; border-radius: 18px;
+  background: rgba(5, 13, 37, .94); box-shadow: 0 20px 70px #0008;
+  transition: opacity .25s ease, transform .25s ease;
+}
+.qr-panel.hidden { opacity: 0; pointer-events: none; transform: translateY(12px); }
+.qr-panel p { margin: 0; color: #93a9d8; font-size: 12px; }
+.connection-badge {
+  position: fixed; top: 24px; right: 32px; z-index: 2;
+  padding: 8px 12px; border: 1px solid #ffffff26; border-radius: 999px;
+  background: #0d1429cc; color: #93a9d8; font-size: 12px;
+}
 #details {
   position: fixed; right: 24px; top: 24px; bottom: 24px; width: min(390px, calc(100% - 48px));
   padding: 38px; overflow: auto; border: 1px solid #ffffff26; border-radius: 20px;
