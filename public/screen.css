@@ -1,0 +1,20 @@
+:root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; background: #020818; color: white; }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; }
+.topbar { position: fixed; top: 24px; left: 32px; pointer-events: none; }
+.topbar h1 { margin: 0; font-size: 22px; letter-spacing: .12em; text-transform: uppercase; }
+#status { color: #93a9d8; font-size: 13px; margin-top: 7px; }
+#details {
+  position: fixed; right: 24px; top: 24px; bottom: 24px; width: min(390px, calc(100% - 48px));
+  padding: 38px; overflow: auto; border: 1px solid #ffffff26; border-radius: 20px;
+  background: rgba(5, 13, 37, .94); backdrop-filter: blur(18px); transform: translateX(calc(100% + 32px));
+  transition: transform .35s ease; box-shadow: 0 20px 70px #0008;
+}
+#details.open { transform: translateX(0); }
+#details h2 { margin: 4px 0 30px; font-family: Georgia, serif; font-size: 38px; }
+#details h3 { color: #87b9ff; font-size: 13px; text-transform: uppercase; letter-spacing: .14em; margin-top: 28px; }
+#details p { color: #d5dcf0; line-height: 1.65; }
+.eyebrow { color: #93a9d8; font-size: 12px; text-transform: uppercase; letter-spacing: .18em; }
+#close { position: absolute; right: 18px; top: 14px; color: white; border: 0; background: none; font-size: 30px; cursor: pointer; }
+.hint { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); color: #94a4c7; font-size: 12px; white-space: nowrap; }

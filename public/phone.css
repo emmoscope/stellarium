@@ -1,0 +1,32 @@
+:root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #05091a; color: white; }
+main { width: min(520px, 100%); margin: 0 auto; padding: 24px 18px calc(40px + env(safe-area-inset-bottom)); }
+header { display:flex; align-items:center; justify-content:space-between; }
+h1 { font-family: Georgia, serif; font-size: 30px; margin: 3px 0 0; }
+h2 { font-size: 16px; }
+.eyebrow { color:#88a7da; font-size:11px; letter-spacing:.18em; text-transform:uppercase; }
+.dot { width:10px; height:10px; border-radius:50%; background:#62708a; box-shadow:0 0 12px #62708a88; }
+.dot.on { background:#58dda4; box-shadow:0 0 16px #58dda4; }
+.motion { text-align:center; padding:28px 0 18px; }
+.motion h2 { margin:12px 0 3px; }
+.motion p { color:#93a1bd; font-size:13px; margin:0 0 14px; }
+#enableMotion { border:1px solid #ffffff30; color:white; background:#17213c; border-radius:999px; padding:10px 16px; }
+#orb { width:130px; height:130px; margin:auto; border-radius:50%; border:1px solid #89bfff66; background: radial-gradient(circle at 50% 45%, #1a3260, #090d20 68%); box-shadow:0 0 45px #2f71d433; }
+#orb div { width:24px;height:24px;border-radius:50%;background:#eaf3ff;box-shadow:0 0 24px #74baff;margin:53px auto;transition:transform .08s linear; }
+.manual { text-align:center; border-top:1px solid #ffffff18; padding-top:16px; }
+.pad { display:grid; grid-template:repeat(3,52px)/repeat(3,52px); justify-content:center; gap:5px; }
+.pad button { border:1px solid #ffffff26; border-radius:13px; background:#121a32; color:white; font-size:22px; touch-action:none; }
+.pad [data-d="up"] { grid-column:2; }
+.pad [data-d="left"] { grid-column:1; grid-row:2; }
+.pad [data-d="right"] { grid-column:3; grid-row:2; }
+.pad [data-d="down"] { grid-column:2; grid-row:3; }
+#constellations { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+.constellation { text-align:left; border:1px solid #ffffff20; border-radius:12px; background:#0d1429; color:white; padding:13px; }
+.constellation.active { border-color:#78b8ff; background:#17284a; }
+.constellation span { display:block;color:#91a1c1;font-size:11px;margin-top:3px; }
+.learn { display:none; margin-top:24px; border:1px solid #ffffff20; background:#0d1429; border-radius:18px; padding:22px; }
+.learn.open { display:block; }
+.learn h2 { font-family:Georgia,serif;font-size:29px;margin:5px 0 18px; }
+.learn h3 { color:#87b9ff;font-size:12px;text-transform:uppercase;letter-spacing:.12em; }
+.learn p { color:#ccd5ed; line-height:1.55; }

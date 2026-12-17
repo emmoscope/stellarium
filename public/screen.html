@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carte céleste</title>
+  <link rel="stylesheet" href="/screen.css">
+</head>
+<body>
+  <canvas id="sky"></canvas>
+  <div class="topbar">
+    <h1>Carte céleste</h1>
+    <div id="status">En attente du téléphone…</div>
+  </div>
+  <aside id="details">
+    <button id="close" aria-label="Fermer">×</button>
+    <div class="eyebrow">Constellation</div>
+    <h2 id="name"></h2>
+    <h3>Histoire</h3>
+    <p id="history"></p>
+    <h3>Signification</h3>
+    <p id="meaning"></p>
+  </aside>
+  <div class="hint">Cliquez sur une constellation pour en apprendre plus · clavier : flèches</div>
+  <script type="module" src="/screen.js"></script>
+</body>
+</html>

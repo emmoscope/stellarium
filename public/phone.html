@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Contrôleur céleste</title>
+  <link rel="stylesheet" href="/phone.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <div class="eyebrow">Télécommande</div>
+        <h1>Explorer le ciel</h1>
+      </div>
+      <div id="sensorDot" class="dot"></div>
+    </header>
+
+    <section class="motion">
+      <div id="orb" aria-hidden="true"><div></div></div>
+      <h2>Inclinez le téléphone</h2>
+      <p id="motionStatus">Mouvement prêt</p>
+      <button id="enableMotion">Activer le mouvement</button>
+    </section>
+
+    <section class="manual">
+      <h2>Déplacement manuel</h2>
+      <div class="pad">
+        <button data-d="up" aria-label="Monter">↑</button>
+        <button data-d="left" aria-label="Gauche">←</button>
+        <button data-d="right" aria-label="Droite">→</button>
+        <button data-d="down" aria-label="Descendre">↓</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Constellations</h2>
+      <div id="constellations"></div>
+    </section>
+
+    <section id="learn" class="learn">
+      <div class="eyebrow">À découvrir</div>
+      <h2 id="learnName"></h2>
+      <h3>Histoire</h3>
+      <p id="learnHistory"></p>
+      <h3>Signification</h3>
+      <p id="learnMeaning"></p>
+    </section>
+  </main>
+  <script type="module" src="/phone.js"></script>
+</body>
+</html>
